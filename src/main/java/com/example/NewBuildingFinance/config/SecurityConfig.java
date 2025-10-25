@@ -27,7 +27,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                     .disable()
                     .authorizeRequests()
                     .antMatchers("/registration/**").permitAll()
-                    .antMatchers("/profile/**").permitAll()
+                    .antMatchers("/profile/**").authenticated()
                     .antMatchers("/statistics/**").hasAuthority("STATISTICS")
                     .antMatchers("/flats/**").hasAuthority("FLATS")
                     .antMatchers("/cashRegister/**").hasAuthority("CASH_REGISTER")
@@ -49,7 +49,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                     .deleteCookies("JSESSIONID") // for remember me
                 .and()
                     .rememberMe()
-                    .key("uniqueAndSecret").tokenValiditySeconds(1209600); // 2 week
+                    .key("uniqueAndSecret").tokenValiditySeconds(1209600); // Week 2
     }
 
     @Autowired

@@ -5,7 +5,6 @@ import com.example.NewBuildingFinance.entities.auth.User;
 import com.example.NewBuildingFinance.entities.chat.Chat;
 import com.example.NewBuildingFinance.repository.auth.UserRepository;
 import com.example.NewBuildingFinance.repository.chat.ChatRepository;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -76,25 +75,5 @@ public class ChatService {
         }
 
         return chatRepository.save(chat);
-    }
-
-    public String getAesKey(Long chatId, Long userId) {
-        Chat chat = chatRepository.findById(chatId)
-                .orElseThrow(() -> new RuntimeException("Chat not found"));
-
-        try {
-            // Парсимо JSON, де ключем є ID користувача, а значення – зашифрований AES-ключ
-            Map<Long, String> encryptedAESKeysMap = new ObjectMapper().readValue(
-                    chat.getEncryptedAESKeys(),
-                    new TypeReference<Map<Long, String>>() {}
-            );
-            String encryptedAESKey = encryptedAESKeysMap.get(userId);
-            if (encryptedAESKey == null) {
-                throw new RuntimeException("AES key for user " + userId + " not found");
-            }
-            return encryptedAESKey;
-        } catch (Exception e) {
-            throw new RuntimeException("Error parsing AES keys", e);
-        }
     }
 }

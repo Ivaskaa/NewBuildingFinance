@@ -12,16 +12,21 @@ import javax.validation.constraints.*;
 public class BuyerSaveDto {
     private Long id;
     @NotBlank(message = "Must not be empty")
+    @Size(min = 2, max = 30, message = "Must be between 2 and 30 characters")
     @Pattern(regexp = "^((?![\\s]).)*$", message = "Must not contain spaces")
     private String name;
     @NotBlank(message = "Must not be empty")
+    @Size(min = 2, max = 30, message = "Must be between 2 and 30 characters")
     @Pattern(regexp = "^((?![\\s]).)*$", message = "Must not contain spaces")
     private String surname;
     @NotBlank(message = "Must not be empty")
+    @Size(min = 2, max = 30, message = "Must be between 2 and 30 characters")
     @Pattern(regexp = "^((?![\\s]).)*$", message = "Must not contain spaces")
     private String lastname;
+    @Size(min = 2, max = 30, message = "Must be between 2 and 30 characters")
     @NotBlank(message = "Must not be empty")
     private String address;
+    @Size(min = 2, max = 30, message = "Must be between 2 and 30 characters")
     @NotNull(message = "Must not be empty")
     private Long idNumber;
 

@@ -121,12 +121,11 @@
         }
     }
 
-    // Розшифрування AES ключа, зашифрованого RSA (Base64)
     async function decryptAESKey(encryptedAESKey, privateKey) {
         try {
-            console.log("Розшифрування AES ключа починається");
+            console.log("AES key decryption begins");
             const encryptedKeyBuffer = Uint8Array.from(window.atob(encryptedAESKey), c => c.charCodeAt(0));
-            console.log("Зашифрований AES ключ (Uint8Array):", encryptedKeyBuffer);
+            console.log("Encrypted AES key (Uint8Array):", encryptedKeyBuffer);
 
             // Явно задаємо алгоритм з hash: "SHA-256" та порожнім label
             const algorithm = { name: "RSA-OAEP", hash: "SHA-256", label: new Uint8Array(0) };
@@ -135,7 +134,7 @@
                 privateKey,
                 encryptedKeyBuffer
             );
-            console.log("AES ключ розшифровано, отримані байти:", new Uint8Array(decrypted));
+            console.log("AES key decrypted, bytes received:", new Uint8Array(decrypted));
 
             // Імпортуємо отриманий AES ключ для подальшого використання в AES-GCM
             const aesKey = await window.crypto.subtle.importKey(
@@ -145,32 +144,30 @@
                 true,
                 ["encrypt", "decrypt"]
             );
-            console.log("AES ключ імпортовано успішно", aesKey);
+            console.log("AES key imported successfully", aesKey);
             return aesKey;
         } catch (err) {
-            console.error("Помилка розшифрування AES ключа:", err);
+            console.error("Error decrypting AES key:", err);
             throw err;
         }
     }
 
-    // Розшифрування повідомлення AES (AES/GCM)
     async function decryptMessageAES(aesKey, encryptedMessage, ivBase64) {
         try {
-            console.log("Розшифрування повідомлення починається");
             const iv = Uint8Array.from(window.atob(ivBase64), c => c.charCodeAt(0));
             console.log("IV:", iv);
             const encryptedBuffer = Uint8Array.from(window.atob(encryptedMessage), c => c.charCodeAt(0));
-            console.log("Зашифроване повідомлення (Uint8Array):", encryptedBuffer);
+            console.log("Encrypted message (Uint8Array):", encryptedBuffer);
             const decrypted = await window.crypto.subtle.decrypt(
                 { name: "AES-GCM", iv: iv },
                 aesKey,
                 encryptedBuffer
             );
             const result = new TextDecoder().decode(decrypted);
-            console.log("Розшифроване повідомлення:", result);
+            console.log("Decrypted message:", result);
             return result;
         } catch (err) {
-            console.error("Помилка розшифрування повідомлення:", err);
+            console.error("Message decryption error:", err);
             throw err;
         }
     }
@@ -192,10 +189,10 @@
             const encryptedMessage = btoa(String.fromCharCode(...new Uint8Array(ciphertext)));
             const ivBase64 = btoa(String.fromCharCode(...iv));
 
-            console.log("Повідомлення зашифроване успішно");
+            console.log("Message encrypted successfully");
             return { encryptedText: encryptedMessage, iv: ivBase64 };
         } catch (err) {
-            console.error("Помилка шифрування повідомлення:", err);
+            console.error("Message encryption error:", err);
             throw err;
         }
     }
@@ -329,26 +326,6 @@
         });
     }
 
-    // Відправити повідомлення (на сервері повідомлення шифруються перед збереженням)
-    // function sendMessage() {
-    //     let messageContent = document.getElementById('messageInput').value;
-    //     if (!messageContent.trim() || !currentChatId) return;
-    //
-    //     $.ajax({
-    //         type: 'post',
-    //         url: url + `/chats/${currentChatId}/message`,
-    //         contentType: "application/json",
-    //         dataType: "json",
-    //         data: JSON.stringify({ text: messageContent }),
-    //         success: function () {
-    //             loadMessages();
-    //         },
-    //         error: function () {
-    //             console.log('Error sending message');
-    //         }
-    //     });
-    // }
-
     async function sendMessage() {
         let messageContent = document.getElementById('messageInput').value;
         if (!messageContent.trim() || !currentChatId) return;
@@ -357,7 +334,6 @@
             // Шифруємо повідомлення за допомогою currentChatAESKey
             const data = await encryptMessageAES(currentChatAESKey, messageContent);
 
-            // Відправляємо зашифроване повідомлення та IV на сервер
             $.ajax({
                 type: 'post',
                 url: url + `/chats/${currentChatId}/message`,
